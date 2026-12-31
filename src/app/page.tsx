@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import "maplibre-gl/dist/maplibre.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { formatPriceKorean } from "@/components/map/PriceBadge";
 import { ComplexDetailPanel } from "@/components/panel/ComplexDetailPanel";
