@@ -31,37 +31,4 @@ export function PriceBadge({ price, unit = "만원", size = "md" }: PriceBadgePr
   );
 }
 
-interface ComplexMarkerProps {
-  lng: number;
-  lat: number;
-  price: number;
-  complexName: string;
-  onClick?: () => void;
-}
-
-export function ComplexMarker({ lng, lat, price, complexName, onClick }: ComplexMarkerProps) {
-  return (
-    <div
-      className="relative cursor-pointer group"
-      onClick={onClick}
-      style={{ left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}
-    >
-      <div className="flex items-center justify-center">
-        <div className="w-8 h-8 bg-blue-600 rounded-full shadow-lg border-2 border-white flex items-center justify-center">
-          <span className="text-white text-[10px] font-bold">🏢</span>
-        </div>
-        <PriceBadge price={price} size="sm" />
-      </div>
-      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded text-xs text-gray-800 shadow-md border border-gray-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-        {complexName}
-      </div>
-    </div>
-  );
-}
-
-export function formatPriceKorean(amount: number): string {
-  if (amount >= 10000) {
-    return `${(amount / 10000).toFixed(1)}억원`;
-  }
-  return `${amount}만원`;
-}
+export { formatPriceKorean };

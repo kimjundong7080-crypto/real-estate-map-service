@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "maplibre-gl/dist/maplibre.css";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { formatPriceKorean } from "@/components/map/PriceBadge";
 import { ComplexDetailPanel } from "@/components/panel/ComplexDetailPanel";
-import { FilterState } from "@/types/filter";
+import { YouTubeBadge } from "@/components/map/YouTubeBadge";
+import { useYouTubeSearch } from "@/lib/yt-hook";
 
 const VWORLD_TILE_URL =
   "https://api.vworld.kr/req/wmts/1.0.0/{key}/Base/{z}/{y}/{x}.png";
@@ -67,6 +68,15 @@ const MOCK_COMPLEXES: MockComplex[] = [
   },
 ];
 
+interface FilterState {
+  dealTypes: string[];
+  housingTypes: string[];
+  areaTypes: string[];
+  period: string;
+  includeDirect: boolean;
+  youtubeQuery?: string;
+}
+
 export default function Home() {
   const mapRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -78,8 +88,52 @@ export default function Home() {
     areaTypes: ["소형", "59", "84", "대형"],
     period: "3개월",
     includeDirect: false,
+    youtubeQuery: "",
   });
 
+  // YouTube 검색 훅 사용
+  const { videos, error, isLoading, triggerSearch } = useYouTubeSearch(
+    filter.youtubeQuery || ""
+  );
+
+  // 필터가 변경될 때 YouTube 검색어 업데이트
+  useEffect(() => {
+    if (filter.youtubeQuery) {
+      triggerSearch(filter.youtubeQuery);
+    }
+  }, [filter.youtubeQuery, triggerSearch]);
+
+  // YouTube 검색 결과 상태
+  const [youtubeVideos, setYouTubeVideos] = useState<any[]>([]);
+  const [youtubeError, setYouTubeError] = useState<string | null>(null);
+  const [youtubeIsLoading, setYouTubeIsLoading] = useState(false);
+
+  // YouTube 검색어 변경 시 검색 (모의 구현)
+  useEffect(() => {
+    if (filter.youtubeQuery) {
+      setYouTubeVideos([
+        {
+          id: "demo-1",
+          title: "래미안 단지 소개 영상",
+          channel: "부동산 채널",
+          viewCount: 10000,
+        },
+        {
+          id: "demo-2",
+          title: "주변 생활 인프라 안내",
+          channel: "라이프스타일 매거진",
+          viewCount: 5000,
+        },
+      ]);
+      setYouTubeError(null);
+      setYouTubeIsLoading(false);
+    } else {
+      setYouTubeVideos([]);
+      setYouTubeError(null);
+    }
+  }, [filter.youtubeQuery]);
+
+  // 마커 추가 함수
   const addMarkers = useCallback(() => {
     if (!mapRef.current) return;
 
@@ -108,9 +162,14 @@ export default function Home() {
             ${formatPriceKorean(complex.price).replace("억원", "억").replace("만원", "")}
           </div>
         </div>
-        <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded text-xs text-gray-800 shadow-md border border-gray-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+        <div class="absolute -bottom-2 -left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded text-xs text-gray-800 shadow-md border border-gray-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
           ${complex.name}
         </div>
+        ${youtubeVideos.some((v) => v.id === complex.id) ? `
+          <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded text-xs text-gray-800 shadow-md border border-gray-200 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            YouTube 영상
+          </div>
+        ` : ""}
       `;
 
       el.addEventListener("click", () => {
@@ -121,7 +180,7 @@ export default function Home() {
         .setLngLat([complex.lng, complex.lat])
         .addTo(mapRef.current);
     });
-  }, [filter.areaTypes]);
+  }, [filter.areaTypes, youtubeVideos.length]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -150,7 +209,7 @@ export default function Home() {
       },
       center: [127.0, 37.0],
       zoom: 7,
-    });
+    );
 
     map.on("load", () => {
       setIsLoaded(true);
@@ -174,7 +233,7 @@ export default function Home() {
         mapRef.current = null;
       }
     };
-  }, [addMarkers]);
+  }, []);
 
   return (
     <div className="h-screen w-full flex flex-col">
@@ -200,6 +259,34 @@ export default function Home() {
         isOpen={!!selectedComplex}
         onClose={() => setSelectedComplex(null)}
       />
+
+      {/* YouTube 검색 결과 패널 (모의 구현) */}
+      {youtubeVideos.length > 0 && !youtubeIsLoading && (
+        <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-lg w-full max-w-2xl shadow-2xl">
+            <h2 className="text-xl font-bold text-gray-800 mb-4">관련 유튜브 동영상</h2>
+            <div className="space-y-4">
+              {youtubeVideos.map((video) => (
+                <div key={video.id} className="flex items-center gap-3">
+                  <div className="w-12 h-9 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-600">
+                    ▶︎
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-medium text-gray-800">{video.title}</h3>
+                    <p className="text-sm text-gray-600">{video.channel} • 조회수 {video.viewCount}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => setYouTubeVideos([])}
+              className="mt-4 text-blue-600 underline cursor-pointer"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

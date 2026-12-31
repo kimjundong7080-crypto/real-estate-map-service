@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { FilterState, DealType, HousingType, AreaType, DEFAULT_FILTER } from "@/types/filter";
 import { DealTypeFilter } from "./DealTypeFilter";
 import { HousingTypeFilter } from "./HousingTypeFilter";
 import { AreaTypeFilter } from "./AreaTypeFilter";
-import { FilterState, DealType, HousingType, AreaType, DEFAULT_FILTER } from "@/types/filter";
 
 interface FilterBarProps {
   initialFilter?: Partial<FilterState>;
@@ -44,7 +44,7 @@ export function FilterBar({ initialFilter, onFilterChange }: FilterBarProps) {
         }}
       />
       <div className="flex items-center gap-2 bg-white p-2 rounded-lg shadow-sm border border-gray-200">
-        <span className="text-xs font-semibold text-gray-600 uppercase">기간</span>
+        <span className="text-xs font-medium text-gray-600 uppercase">기간</span>
         <select
           value={filter.period}
           onChange={(e) => {
@@ -53,7 +53,7 @@ export function FilterBar({ initialFilter, onFilterChange }: FilterBarProps) {
             setFilter(next);
             onFilterChange(next);
           }}
-          className="text-xs bg-transparent border-none focus:ring-0"
+          className="bg-transparent border-none focus:ring-0 px-2 py-1 text-sm"
         >
           <option value="1개월">최근 1개월</option>
           <option value="3개월">최근 3개월</option>
